@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time appointment chat system for dentist scheduling">
+    <title>{% block title %}Appointment Chat{% endblock %}</title>
+    <link rel="stylesheet" href="/static/styles/main.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="app-title">Appointment Chat</h1>
+                <nav class="header-nav">
+                    {% block nav %}
+                    <ul>
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/appointments">Appointments</a></li>
+                        <li><a href="/settings">Settings</a></li>
+                    </ul>
+                    {% endblock %}
+                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 Speckit Appointment Chat. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notifications" class="notifications-container"></div>
+
+    <!-- Scripts -->
+    <script src="/static/js/utils.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

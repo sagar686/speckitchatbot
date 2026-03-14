@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Chat - {{ appointment_id }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/styles/chat.css">
+{% endblock %}
+
+{% block content %}
+<div class="chat-container" id="chat-container" data-user-id="{{ user_id }}" data-conversation-id="{{ conversation_id }}">
+    <!-- Chat Header -->
+    <div class="chat-header">
+        <div class="chat-header-content">
+            <h2 class="chat-title">Dr. Smith - Cleaning</h2>
+            <p class="chat-appointment-time">Appointment: March 20, 2:00 PM</p>
+        </div>
+        <div class="chat-header-actions">
+            <button class="btn btn-secondary" id="btn-reschedule">Reschedule</button>
+            <button class="btn btn-danger" id="btn-cancel">Cancel</button>
+        </div>
+    </div>
+
+    <div class="chat-main">
+        <!-- Message List -->
+        <div id="messages-container" class="messages-container">
+            <div class="messages-loading">
+                <p>Loading message history...</p>
+            </div>
+        </div>
+
+        <!-- Message Input -->
+        <div class="message-input-wrapper">
+            <div class="message-input-container">
+                <textarea
+                    id="message-input"
+                    class="message-input"
+                    placeholder="Type your message... (Max 5000 characters)"
+                    rows="3"
+                    maxlength="5000"
+                ></textarea>
+                <div class="message-input-footer">
+                    <span id="char-count" class="char-count">0 / 5000</span>
+                    <button id="btn-send" class="btn btn-primary" disabled>
+                        <span>Send</span>
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M22 2L11 13m11-11L2 20l8.5-5L22 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div id="input-error" class="message-input-error" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Presence Sidebar -->
+    <div class="chat-sidebar">
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Participants</h3>
+            <div id="participants-list" class="participants-list">
+                <div class="participant">
+                    <div class="participant-status online"></div>
+                    <span class="participant-name">Dr. Smith</span>
+                    <span class="participant-role">Staff</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Appointment Info</h3>
+            <div class="info-item">
+                <span class="info-label">Date:</span>
+                <span class="info-value" id="apt-date">March 20, 2026</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Time:</span>
+                <span class="info-value" id="apt-time">2:00 PM</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Service:</span>
+                <span class="info-value" id="apt-service">Cleaning</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Status:</span>
+                <span id="apt-status" class="info-badge badge-scheduled">Scheduled</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3 class="sidebar-title">Quick Actions</h3>
+            <button class="sidebar-button" id="btn-reschedule-quick">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/>
+                    <path d="M7 2v5M17 2v5M3 10h18" stroke-width="2"/>
+                </svg>
+                Reschedule
+            </button>
+            <button class="sidebar-button sidebar-button-danger" id="btn-cancel-quick">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                    <path d="M8 12h8M12 8v8" stroke-width="2"/>
+                </svg>
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications Container -->
+<div id="notification-container" class="notification-container"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/utils.js"></script>
+<script src="/static/js/websocket.js"></script>
+<script src="/static/js/messages.js"></script>
+<script src="/static/js/notifications.js"></script>
+<script>
+    // Initialize chat
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.getElementById('chat-container');
+        const conversationId = container.dataset.conversationId || '{{ conversation_id }}';
+        const userId = container.dataset.userId || localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+
+        if (!userId || !conversationId) {
+            showError('Missing required information. Please log in again.');
+            return;
+        }
+
+        // Store user ID for access from other modules
+        if (!window.currentUserId) {
+            window.currentUserId = userId;
+        }
+
+        // Initialize chat client and store as global reference
+        const chatClient = new ChatClient(conversationId, userId);
+        window.chatClientInstance = chatClient;
+        
+        chatClient.init();
+    });
+</script>
+{% endblock %}
